@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>My Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-hover: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --purple: #a78bfa;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 24px);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 0 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      letter-spacing: 0.03em;
+    }
+
+    .clock {
+      color: var(--accent);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--panel);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .kpi-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--green);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 180px;
+      padding-top: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar {
+      width: 100%;
+      max-width: 36px;
+      background: linear-gradient(180deg, var(--accent), #0284c7);
+      border-radius: 6px 6px 0 0;
+      transition: height 0.4s ease;
+    }
+
+    .bar-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .todo-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .todo-form input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:active {
+      opacity: 0.85;
+    }
+
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .todo-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .todo-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .del-btn {
+      background: transparent;
+      color: #f87171;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+
+    .btn-small {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      background: var(--purple);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CONTROL DASHBOARD</h1>
+      <div class="clock" id="clock">--:--:--</div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-title">今日のアクセス数</div>
+        <div class="kpi-value" id="kpi-views">1,284</div>
+        <div class="kpi-sub">+12.4% 先週比</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">達成率</div>
+        <div class="kpi-value" id="kpi-rate">84%</div>
+        <div class="kpi-sub">目標まであと 16%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">アクティブ状態</div>
+        <div class="kpi-value" style="color: var(--green);">ONLINE</div>
+        <div class="kpi-sub">システム正常稼働中</div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="card">
+        <h2>
+          <span>週間アクティビティ</span>
+          <button class="btn-small" onclick="randomizeChart()">データ更新</button>
+        </h2>
+        <div class="chart" id="chart"></div>
+      </div>
+
+      <div class="card">
+        <h2>クイックタスク</h2>
+        <form class="todo-form" onsubmit="addTodo(event)">
+          <input type="text" id="todo-input" placeholder="タスクを入力..." required />
+          <button type="submit">追加</button>
+        </form>
+        <ul class="todo-list" id="todo-list"></ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString("ja-JP");
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    const days = ["月", "火", "水", "木", "金", "土", "日"];
+    let values =;
+
+    function renderChart() {
+      const chart = document.getElementById("chart");
+      chart.innerHTML = "";
+      values.forEach((val, i) => {
+        const wrap = document.createElement("div");
+        wrap.className = "bar-wrap";
+        wrap.innerHTML = `
+          <div class="bar" style="height: ${val}%;"></div>
+          <div class="bar-label">${days[i]}</div>
+        `;
+        chart.appendChild(wrap);
+      });
+    }
+
+    function randomizeChart() {
+      values = values.map(() => Math.floor(Math.random() * 75) + 20);
+      renderChart();
+      document.getElementById("kpi-views").textContent =
+        (Math.floor(Math.random() * 900) + 1000).toLocaleString();
+      document.getElementById("kpi-rate").textContent =
+        (Math.floor(Math.random() * 30) + 70) + "%";
+    }
+    renderChart();
+
+    let todos = JSON.parse(localStorage.getItem("dash_todos") || '["デザイン確認","GitHubにアップロード"]');
+
+    function saveTodos() {
+      localStorage.setItem("dash_todos", JSON.stringify(todos));
+    }
+
+    function renderTodos() {
+      const list = document.getElementById("todo-list");
+      list.innerHTML = "";
+      todos.forEach((item, index) => {
+        const text = typeof item === "string" ? item : item.text;
+        const done = typeof item === "object" && item.done;
+        const li = document.createElement("li");
+        li.className = "todo-item" + (done ? " done" : "");
+        li.innerHTML = `
+          <span onclick="toggleTodo(${index})" style="cursor:pointer; flex:1;">${text}</span>
+          <button class="del-btn" onclick="deleteTodo(${index})">削除</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function addTodo(e) {
+      e.preventDefault();
+      const input = document.getElementById("todo-input");
+      if (!input.value.trim()) return;
+      todos.push({ text: input.value.trim(), done: false });
+      input.value = "";
+      saveTodos();
+      renderTodos();
+    }
+
+    function toggleTodo(index) {
+      const current = todos[index];
+      todos[index] = typeof current === "string"
+        ? { text: current, done: true }
+        : { text: current.text, done: !current.done };
+      saveTodos();
+      renderTodos();
+    }
+
+    function deleteTodo(index) {
+      todos.splice(index, 1);
+      saveTodos();
+      renderTodos();
+    }
+
+    renderTodos();
+  </script>
+</body>
+</html>
